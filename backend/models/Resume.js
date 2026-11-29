@@ -87,7 +87,7 @@ const resumeSchema = new mongoose.Schema(
       required: [true, "File path is required"],
     },
     fileSize: {
-      type: Number, // In bytes
+      type: Number, 
       required: true,
     },
     fileType: {
@@ -96,7 +96,7 @@ const resumeSchema = new mongoose.Schema(
       required: true,
     },
     fileHash: {
-      type: String, // MD5 or SHA256 hash to prevent duplicate parsing
+      type: String, 
       trim: true,
     },
     pageCount: {
