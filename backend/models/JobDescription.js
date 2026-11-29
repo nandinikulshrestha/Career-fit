@@ -5,7 +5,7 @@ const jobDescriptionSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      default: null, // Null indicates a system/benchmark job description; otherwise user-pasted
+      default: null, 
       index: true,
     },
     title: {
