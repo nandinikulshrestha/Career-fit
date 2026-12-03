@@ -1,3 +1,4 @@
+
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -30,8 +31,15 @@ function formatSize(bytes) {
 
 function validate(file) {
   const ext = file.name.split(".").pop().toLowerCase();
-  if (!ALLOWED_EXTENSIONS.includes(ext)) return "Only PDF or DOCX files are supported.";
-  if (file.size > MAX_SIZE_MB * 1024 * 1024) return `File must be smaller than ${MAX_SIZE_MB} MB.`;
+
+  if (!ALLOWED_EXTENSIONS.includes(ext)) {
+    return "Only PDF or DOCX files are supported.";
+  }
+
+  if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+    return `File must be smaller than ${MAX_SIZE_MB} MB.`;
+  }
+
   return "";
 }
 
@@ -47,6 +55,7 @@ export default function UploadResume() {
 
   const selectFile = (selected) => {
     if (!selected) return;
+
     const problem = validate(selected);
     setError(problem);
     setFile(problem ? null : selected);
@@ -69,14 +78,26 @@ export default function UploadResume() {
     setProgress(0);
 
     try {
-      await API.post("/resume/upload", body, {
+      const response = await API.post("/resume/upload", body, {
         onUploadProgress: (e) => {
-          if (e.total) setProgress(Math.round((e.loaded / e.total) * 100));
+          if (e.total) {
+            setProgress(
+              Math.round((e.loaded / e.total) * 100)
+            );
+          }
         },
       });
-      navigate("/dashboard");
+
+      navigate("/dashboard", {
+        state: {
+          analysis: response.data.analysis,
+        },
+      });
+
     } catch (err) {
-      setError(err.response?.data?.message || "Upload failed. Please try again.");
+      setError(
+        err.response?.data?.message || "Upload failed. Please try again."
+      );
     } finally {
       setUploading(false);
     }
@@ -91,6 +112,7 @@ export default function UploadResume() {
           <h1 className="text-3xl font-extrabold tracking-tight">
             Upload your resume
           </h1>
+
           <p className="mt-2 text-slate-600">
             Upload once. We use it to score you against every opening.
           </p>
@@ -113,7 +135,10 @@ export default function UploadResume() {
                 <CloudUpload size={30} />
               </span>
 
-              <p className="mt-5 font-semibold">Drag and drop your resume here</p>
+              <p className="mt-5 font-semibold">
+                Drag and drop your resume here
+              </p>
+
               <p className="mt-1 text-sm text-slate-500">
                 PDF or DOCX, up to {MAX_SIZE_MB} MB
               </p>
@@ -143,7 +168,9 @@ export default function UploadResume() {
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{file.name}</p>
-                  <p className="text-sm text-slate-500">{formatSize(file.size)}</p>
+                  <p className="text-sm text-slate-500">
+                    {formatSize(file.size)}
+                  </p>
                 </div>
 
                 {!uploading && (
@@ -165,8 +192,11 @@ export default function UploadResume() {
                       style={{ width: `${progress}%` }}
                     />
                   </div>
+
                   <p className="mt-2 text-xs text-slate-500">
-                    {progress < 100 ? `Uploading ${progress}%` : "Analyzing your resume..."}
+                    {progress < 100
+                      ? `Uploading ${progress}%`
+                      : "Analyzing your resume..."}
                   </p>
                 </div>
               )}
@@ -176,7 +206,10 @@ export default function UploadResume() {
                 disabled={uploading}
                 className="btn-primary mt-6 w-full"
               >
-                {uploading && <LoaderCircle size={16} className="animate-spin" />}
+                {uploading && (
+                  <LoaderCircle size={16} className="animate-spin" />
+                )}
+
                 {uploading ? "Please wait..." : "Analyze my resume"}
               </button>
             </div>
@@ -195,12 +228,17 @@ export default function UploadResume() {
 
         <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
           <h2 className="font-bold">What happens next</h2>
+
           <ul className="mt-5 space-y-5">
             {nextSteps.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex gap-3 text-sm text-slate-600">
+              <li
+                key={text}
+                className="flex gap-3 text-sm text-slate-600"
+              >
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600">
                   <Icon size={17} />
                 </span>
+
                 <span className="pt-1.5">{text}</span>
               </li>
             ))}

@@ -6,7 +6,7 @@ dotenv.config();
 
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
-
+const resumeRoutes = require("./routes/resumeRoutes");
 const app = express();
 
 app.use(
@@ -31,6 +31,8 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+
+app.use("/api/resume", resumeRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
