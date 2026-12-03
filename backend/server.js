@@ -9,14 +9,19 @@ const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
-app.use(cors());
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
 connectDB();
-
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -25,9 +30,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-
 app.use("/api/auth", authRoutes);
-
 
 app.use((req, res) => {
   res.status(404).json({
@@ -35,14 +38,12 @@ app.use((req, res) => {
   });
 });
 
-
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({
     message: err.message || "Internal Server Error",
   });
 });
-
 
 const PORT = process.env.PORT || 5000;
 
